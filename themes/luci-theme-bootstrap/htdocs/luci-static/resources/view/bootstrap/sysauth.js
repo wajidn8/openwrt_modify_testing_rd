@@ -4,36 +4,20 @@
 
 return view.extend({
 	render() {
+		const section = document.querySelector('section');
 		const form = document.querySelector('form');
-		const btn = document.querySelector('button');
+		const btn = form.querySelector('button[type="submit"]');
 
-		const dlg = ui.showModal(
-			_('Authorization Required'),
-			Array.from(document.querySelectorAll('section > *')),
-			'login'
-		);
+		section.removeAttribute('hidden');
 
-		form.addEventListener('keypress', (ev) => {
-			if (ev.key === 'Enter')
-				btn.click();
-		});
-
-		btn.addEventListener('click', () => {
-			dlg.querySelectorAll('*').forEach((node) => {
-				node.style.display = 'none';
-			});
-			dlg.appendChild(E('div', {
-				class: 'spinning'
-			}, _('Logging in…')));
-
-			form.submit();
+		form.addEventListener('submit', () => {
+			btn.disabled = true;
+			btn.textContent = _('Logging in…');
 		});
 
 		document.querySelector('input[type="password"]').focus();
 
-		return '';
+		return section;
 	},
-
 	addFooter() {},
-
 });

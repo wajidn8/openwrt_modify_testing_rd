@@ -1,110 +1,136 @@
 {#
- Copyright 2008 Steven Barth <steven@midlink.org>
- Copyright 2008-2012 Jo-Philipp Wich <jow@openwrt.org>
+ Copyright 2022 Jo-Philipp Wich <jo@mein.io>
  Licensed to the public under the Apache License 2.0.
 -#}
+{% include('header', { blank_page: true }) %}
 
-{% include('header') %}
+<style>
+	body { background: #f0f2f5 !important; }
+	.rn-login-wrap {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		min-height: 80vh;
+		padding: 20px;
+	}
+	.rn-login-box {
+		background: #fff;
+		border-radius: 10px;
+		box-shadow: 0 2px 16px rgba(0,0,0,0.15);
+		width: 100%;
+		max-width: 380px;
+		padding: 40px 30px;
+		text-align: center;
+	}
+	.rn-logo {
+		display: flex;
+		justify-content: center;
+		margin-bottom: 24px;
+	}
+	.rn-logo img {
+		max-width: 160px;
+		height: auto;
+	}
+	.rn-login-box input[type="text"],
+	.rn-login-box input[type="password"] {
+		width: 100%;
+		box-sizing: border-box;
+		padding: 12px 14px;
+		margin-bottom: 12px;
+		border: 1px solid #dddfe2;
+		border-radius: 6px;
+		font-size: 15px;
+		background: #f5f6f7;
+	}
+	.rn-login-box input:focus {
+		outline: none;
+		border-color: #d92b2b;
+		background: #fff;
+	}
+	.rn-login-box label { display: none; }
+	.rn-login-box .cbi-value { text-align: left; margin-bottom: 4px; }
+	.rn-login-box hr { display: none; }
+	.rn-login-box button {
+		width: 100%;
+		padding: 12px;
+		background: #d92b2b !important;
+		border: none !important;
+		border-radius: 6px !important;
+		color: #fff !important;
+		font-size: 17px !important;
+		font-weight: 600 !important;
+		cursor: pointer;
+		margin-top: 8px;
+	}
+	.rn-login-box button:hover { background: #b82222 !important; }
+</style>
 
-<form method="post">
-	{% if (fuser): %}
-		<div class="alert-message warning">
-			<p>{{ _('Invalid username and/or password! Please try again.') }}</p>
-		</div>
-	{% endif %}
-
-	{% if (auth_message && !fuser): %}
-		<div class="alert-message">
-			<p>{{ auth_message }}</p>
-		</div>
-	{% endif %}
-
-	<div class="cbi-map">
-		<h2 name="content">{{ _('Authorization Required') }}</h2>
-		<div class="cbi-map-descr">
-			{{ _('Please enter your username and password.') }}
-		</div>
-		<div class="cbi-section"><div class="cbi-section-node">
-			<div class="cbi-value">
-				<label class="cbi-value-title">{{ _('Username') }}</label>
-				<div class="cbi-value-field">
-					<input class="cbi-input-text" type="text" name="luci_username" value="{{ entityencode(duser, true) }}" />
+<section hidden class="rn-login-wrap">
+<div class="rn-login-box">
+<div class="rn-logo">
+	<img src="/luci-static/bootstrap/logo.svg" alt="Red Nerds" onerror="this.onerror=null;this.src='/luci-static/bootstrap/logo_48.png';" style="max-width: 160px; height: auto;">
+</div>
+	<form method="post" class="cbi-map">
+		<div class="cbi-section">
+			<div class="cbi-section-node">
+				<div class="cbi-value">
+					<label class="cbi-value-title" for="luci_username">{{ _('Username') }}</label>
+					<div class="cbi-value-field">
+						<input name="luci_username" id="luci_username" type="text" autocomplete="username" placeholder="{{ _('Username') }}" value="{{ entityencode(duser, true) }}">
+					</div>
 				</div>
-			</div>
-			<div class="cbi-value cbi-value-last">
-				<label class="cbi-value-title">{{ _('Password') }}</label>
-				<div class="cbi-value-field">
-					<input class="cbi-input-text" type="password" name="luci_password" />
+				<div class="cbi-value">
+					<label class="cbi-value-title" for="luci_password">{{ _('Password') }}</label>
+					<div class="cbi-value-field">
+						<input name="luci_password" id="luci_password" type="password" autocomplete="current-password" placeholder="{{ _('Password') }}">
+					</div>
 				</div>
-			</div>
-			{% if (auth_fields): %}
-				{% for (let field in auth_fields): %}
-					<div class="cbi-value">
-						<label class="cbi-value-title">{{ _(field.label ?? field.name) }}</label>
-						<div class="cbi-value-field">
-							<input class="cbi-input-text"
-								type="{{ field.type ?? 'text' }}"
+				{% if (auth_fields): %}
+					{% for (let field in auth_fields): %}
+						<div class="cbi-value">
+							<label class="cbi-value-title" for="{{ field.name }}">{{ _(field.label ?? field.name) }}</label>
+							<div class="cbi-value-field">
+								<input
 								name="{{ field.name }}"
+								id="{{ field.name }}"
+								type="{{ field.type ?? 'text' }}"
 								{% if (field.placeholder): %}placeholder="{{ field.placeholder }}"{% endif %}
 								{% if (field.inputmode): %}inputmode="{{ field.inputmode }}"{% endif %}
 								{% if (field.pattern): %}pattern="{{ field.pattern }}"{% endif %}
 								{% if (field.maxlength): %}maxlength="{{ field.maxlength }}"{% endif %}
 								{% if (field.autocomplete): %}autocomplete="{{ field.autocomplete }}"{% endif %}
 								{% if (field.required): %}required{% endif %}
-							/>
+								>
+							</div>
 						</div>
+					{% endfor %}
+				{% endif %}
+				{% if (auth_html): %}
+					<div class="cbi-value">
+						{{ auth_html }}
 					</div>
-				{% endfor %}
-			{% endif %}
-			{% if (auth_html): %}
-				<div class="cbi-value">
-					{{ auth_html }}
-				</div>
-			{% endif %}
-			{% if (auth_assets): %}
-				{% for (let asset in auth_assets): %}
-					{% if (asset.type == 'script'): %}
-						<script src="{{ asset.src }}"></script>
-					{% endif %}
-				{% endfor %}
-			{% endif %}
-		</div></div>
-	</div>
-
-	<div class="cbi-page-actions">
-		<input type="submit" value="{{ _('Log in') }}" class="btn cbi-button cbi-button-apply" />
-	</div>
-</form>
-
-{%
-	let https_ports = uci.get('uhttpd', 'main', 'listen_https') ?? [];
-
-	https_ports = uniq(filter(
-		map(
-			(type(https_ports) == 'string') ? split(https_port, /\s+/) : https_ports,
-			e => +match(e, /\d+$/)?.[0]
-		),
-		p => (p >= 0 && p <= 65535)
-	));
-%}
-
-<script>
-	var input = document.getElementsByName('luci_password')[0];
-
-	if (input)
-		input.focus();
-
-	if (document.location.protocol != 'https:') {
-		{{ https_ports }}.forEach(function(port) {
-			var url = 'https://' + window.location.hostname + ':' + port + window.location.pathname;
-			var img = new Image();
-
-			img.onload = function() { window.location = url };
-			img.src = 'https://' + window.location.hostname + ':' + port + '{{ resource }}/icons/loading.svg?' + Math.random();
-
-			setTimeout(function() { img.src = '' }, 5000);
-		});
-	}
-</script>
-
-{% include('footer') %}
+				{% endif %}
+				{% if (auth_assets): %}
+					{% for (let asset in auth_assets): %}
+						{% if (asset.type == 'script'): %}
+							<script src="{{ asset.src }}"></script>
+						{% endif %}
+					{% endfor %}
+				{% endif %}
+			</div>
+		</div>
+		{% if (auth_message): %}
+		<div class="alert-message{% if (auth_plugin): %} warning{% endif %}">
+			{{ auth_message }}
+		</div>
+		{% elif (fuser): %}
+		<div class="alert-message error">
+			{{ _('Invalid username and/or password! Please try again.') }}
+		</div>
+		{% endif %}
+		<button type="submit" class="btn cbi-button-positive important">{{ _('Log in') }}</button>
+	</form>
+</div>
+</section>
+<div id="view"></div>
+{% include('footer', { blank_page: true }) %}
