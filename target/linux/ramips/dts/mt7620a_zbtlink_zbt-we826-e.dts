@@ -4,7 +4,7 @@
 
 / {
 	compatible = "zbtlink,zbt-we826-e", "zbtlink,zbt-we826", "ralink,mt7620a-soc";
-	model = "Zbtlink ZBT-WE826-E";
+	model = "Red Nerds-WE826-E";
 
 	/delete-node/ leds;
 

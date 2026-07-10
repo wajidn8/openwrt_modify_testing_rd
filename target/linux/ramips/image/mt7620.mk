@@ -1578,8 +1578,8 @@ TARGET_DEVICES += zbtlink_zbt-we826-32m
 define Device/zbtlink_zbt-we826-e
   SOC := mt7620a
   IMAGE_SIZE := 32448k
-  DEVICE_VENDOR := Zbtlink
-  DEVICE_MODEL := ZBT-WE826-E
+  DEVICE_VENDOR := Red Nerds
+  DEVICE_MODEL := WE826-E
   DEVICE_PACKAGES := kmod-usb2 kmod-usb-ohci kmod-mmc-mtk uqmi \
 	kmod-usb-serial-option
 endef
